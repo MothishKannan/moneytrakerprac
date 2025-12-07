@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Money Tracker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #e5e7eb;
+            min-height: 100vh;
+        }
+
+        .header {
+            background-color: #1e3a8a;
+            color: white;
+            padding: 1rem 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .clear-btn {
+            background-color: #1e40af;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.875rem;
+            font-weight: 500;
+            transition: background-color 0.3s;
+        }
+
+        .clear-btn:hover {
+            background-color: #1d4ed8;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 2rem 1.5rem;
+        }
+
+        .card {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .card h2 {
+            color: #6b7280;
+            font-size: 1.125rem;
+            margin-bottom: 1rem;
+            font-weight: 400;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .input-wrapper {
+            flex: 1;
+        }
+
+        .input-wrapper.small {
+            flex: 0 0 150px;
+        }
+
+        input {
+            width: 100%;
+            border: none;
+            border-bottom: 2px solid #14b8a6;
+            padding: 0.5rem;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.3s;
+            background: transparent;
+        }
+
+        input:focus {
+            border-bottom-color: #0d9488;
+        }
+
+        input::placeholder {
+            color: #9ca3af;
+        }
+
+        .add-btn {
+            background-color: #14b8a6;
+            color: white;
+            border: none;
+            padding: 0.625rem 1.5rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.875rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: background-color 0.3s;
+        }
+
+        .add-btn:hover {
+            background-color: #0f766e;
+        }
+
+        .total-card {
+            text-align: center;
+        }
+
+        .total-amount {
+            font-size: 2rem;
+            color: #374151;
+            font-weight: 400;
+        }
+
+        .expenses-list {
+            margin-top: 1rem;
+        }
+
+        .expense-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem 1rem;
+            background-color: #f9fafb;
+            border-radius: 4px;
+            margin-bottom: 0.5rem;
+            transition: background-color 0.2s;
+        }
+
+        .expense-item:hover {
+            background-color: #f3f4f6;
+        }
+
+        .expense-name {
+            color: #374151;
+            font-weight: 500;
+        }
+
+        .expense-right {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .expense-amount {
+            color: #111827;
+            font-weight: 600;
+        }
+
+        .delete-btn {
+            background: none;
+            border: none;
+            color: #ef4444;
+            cursor: pointer;
+            font-size: 1.25rem;
+            padding: 0.25rem;
+            line-height: 1;
+            transition: color 0.2s;
+        }
+
+        .delete-btn:hover {
+            color: #dc2626;
+        }
+
+        .expenses-header {
+            color: #374151;
+            font-size: 1.125rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        .empty-state {
+            text-align: center;
+            color: #9ca3af;
+            padding: 2rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Money Tracker</h1>
+        <button class="clear-btn" onclick="clearAll()">CLEAR ALL</button>
+    </div>
+
+    <div class="container">
+        <div class="card">
+            <h2>Add Task and money</h2>
+            <div class="input-group">
+                <div class="input-wrapper">
+                    <input 
+                        type="text" 
+                        id="taskName" 
+                        placeholder="e.g., food"
+                        onkeypress="handleKeyPress(event)"
+                    >
+                </div>
+                <div class="input-wrapper small">
+                    <input 
+                        type="number" 
+                        id="taskAmount" 
+                        placeholder="100"
+                        onkeypress="handleKeyPress(event)"
+                    >
+                </div>
+            </div>
+            <button class="add-btn" onclick="addTask()">
+                <span>+</span>
+                ADD TASK
+            </button>
+        </div>
+
+        <div class="card total-card">
+            <div class="total-amount">
+                Total Money : <span id="totalAmount">0</span>
+            </div>
+        </div>
+
+        <div class="card" id="expensesCard" style="display: none;">
+            <h3 class="expenses-header">Expenses</h3>
+            <div class="expenses-list" id="expensesList"></div>
+        </div>
+    </div>
+
+    <script>
+        let tasks = [];
+
+        function addTask() {
+            const taskNameInput = document.getElementById('taskName');
+            const taskAmountInput = document.getElementById('taskAmount');
+            
+            const taskName = taskNameInput.value.trim();
+            const taskAmount = parseFloat(taskAmountInput.value);
+
+            if (taskName && !isNaN(taskAmount) && taskAmount > 0) {
+                const newTask = {
+                    id: Date.now(),
+                    name: taskName,
+                    amount: taskAmount
+                };
+
+                tasks.push(newTask);
+                taskNameInput.value = '';
+                taskAmountInput.value = '';
+                taskNameInput.focus();
+                
+                updateDisplay();
+            }
+        }
+
+        function deleteTask(id) {
+            tasks = tasks.filter(task => task.id !== id);
+            updateDisplay();
+        }
+
+        function clearAll() {
+            tasks = [];
+            updateDisplay();
+        }
+
+        function updateDisplay() {
+            // Update total
+            const total = tasks.reduce((sum, task) => sum + task.amount, 0);
+            document.getElementById('totalAmount').textContent = total.toFixed(2);
+
+            // Update expenses list
+            const expensesList = document.getElementById('expensesList');
+            const expensesCard = document.getElementById('expensesCard');
+
+            if (tasks.length === 0) {
+                expensesCard.style.display = 'none';
+            } else {
+                expensesCard.style.display = 'block';
+                expensesList.innerHTML = tasks.map(task => `
+                    <div class="expense-item">
+                        <span class="expense-name">${task.name}</span>
+                        <div class="expense-right">
+                            <span class="expense-amount">${task.amount.toFixed(2)}</span>
+                            <button class="delete-btn" onclick="deleteTask(${task.id})">×</button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                addTask();
+            }
+        }
+
+        // Initialize display
+        updateDisplay();
+    </script>
+</body>
+</html>
